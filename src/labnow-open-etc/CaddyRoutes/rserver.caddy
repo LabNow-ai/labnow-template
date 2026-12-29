@@ -1,9 +1,27 @@
 # RStudio Server
+
+# RStudio Server builds *absolute* redirects (e.g. /auth-sign-in) from the Host / X-Forwarded-Host it receives.
+# When this container sits behind another reverse proxy (which reaches us as "Host: localhost"), 
+# that proxy's X-Forwarded-Host / X-Forwarded-Proto must be forwarded upstream as-is, 
+# otherwise RStudio redirects the browser to http://localhost/... which is unreachable.
+# Without an outer proxy (no X-Forwarded-Host) the headers are left untouched, so direct access is unaffected.
 @path_user_rserver path {$URL_PREFIX:}rserver/*
 handle @path_user_rserver {
     uri strip_prefix {$URL_PREFIX:}rserver
-    reverse_proxy localhost:8787 {
-        header_up -X-Forwarded-Port
+
+    @rserver_forwarded header X-Forwarded-Host *
+    handle @rserver_forwarded {
+        reverse_proxy localhost:8787 {
+            header_up -X-Forwarded-Port
+            header_up Host              {http.request.header.X-Forwarded-Host}
+            header_up X-Forwarded-Host  {http.request.header.X-Forwarded-Host}
+            header_up X-Forwarded-Proto {http.request.header.X-Forwarded-Proto}
+        }
+    }
+    handle {
+        reverse_proxy localhost:8787 {
+            header_up -X-Forwarded-Port
+        }
     }
 }
 @path_user_rserver_no_slash path {$URL_PREFIX:}rserver
