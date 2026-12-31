@@ -144,3 +144,9 @@ Variants are built from a single [Dockerfile](../src/labnow-open.Dockerfile). Li
 | `labnow-open-openclaw` | `openclaw:latest` | OpenClaw AI agent platform |
 | `labnow-open-gui` | Pinned `gui-linux` | Linux desktop over Selkies WebRTC |
 | `labnow-open-ignis` | Pinned `ignis` | Browser Obsidian workspace with a mounted vault |
+
+### OpenClaw Access
+
+In `labnow-open-openclaw`, the workspace startup script defaults `OPENCLAW_DISABLE_AUTH` to `1`. OpenClaw listens on loopback and Caddy forwards the full request path, including `URL_PREFIX`, to the gateway. The base image's `start-openclaw.sh` defaults to `0`. Pass `-e OPENCLAW_DISABLE_AUTH=0` to `docker run` to restore authentication.
+
+**Warning:** With the workspace default, anyone who can reach port **80** can use OpenClaw without signing in or pairing a device. Restrict access through JupyterHub or a private Codespaces port.
