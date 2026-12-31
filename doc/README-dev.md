@@ -147,6 +147,6 @@ Variants are built from a single [Dockerfile](../src/labnow-open.Dockerfile). Li
 
 ### OpenClaw Access
 
-In `labnow-open-openclaw`, the workspace startup script defaults `OPENCLAW_DISABLE_AUTH` to `1`. OpenClaw listens on loopback and Caddy forwards the full request path, including `URL_PREFIX`, to the gateway. The base image's `start-openclaw.sh` defaults to `0`. Pass `-e OPENCLAW_DISABLE_AUTH=0` to `docker run` to restore authentication.
+In `labnow-open-openclaw`, the workspace startup script defaults `OPENCLAW_DISABLE_AUTH` to `1`. OpenClaw listens on loopback and Caddy forwards the full request path, including `URL_PREFIX`, to the gateway. The base image's `start-openclaw.sh` defaults to `0`. Pass `-e OPENCLAW_DISABLE_AUTH=0` to `docker run` to restore authentication. Because this image defaults `URL_PREFIX` to `/`, setting `OPENCLAW_DISABLE_AUTH=0` uses `trusted-proxy` mode, which requires a platform-supplied identity header (`X-Auth-Request-User`) and still requires device pairing on first open; in environments without that header (such as Codespaces), also pass `-e OPENCLAW_USE_TRUSTED_PROXY_AUTH=false` to fall back to `OPENCLAW_GATEWAY_TOKEN` authentication (untested end-to-end).
 
 **Warning:** With the workspace default, anyone who can reach port **80** can use OpenClaw without signing in or pairing a device. Restrict access through JupyterHub or a private Codespaces port.
